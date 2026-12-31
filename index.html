@@ -297,16 +297,12 @@
     /* ==================== 科目入口卡片網格 ==================== */
     .subject-grid {
       display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 16px;
       align-items: stretch;
     }
 
-    @media (max-width: 960px) {
-      .subject-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    }
-
-    @media (max-width: 640px) {
+    @media (max-width: 700px) {
       .subject-grid { grid-template-columns: 1fr; }
     }
 
@@ -339,6 +335,7 @@
     .banner-cs { background: linear-gradient(135deg, #1d4ed8 0%, #2563eb 65%, #0284c7 100%); }
     .banner-cpp { background: linear-gradient(135deg, #4338ca 0%, #6d28d9 65%, #7c3aed 100%); }
     .banner-calc { background: linear-gradient(135deg, #c2410c 0%, #ea580c 55%, #dc2626 100%); }
+    .banner-linux { background: linear-gradient(135deg, #0f766e 0%, #0d9488 55%, #047857 100%); }
 
     .banner-top {
       display: flex;
@@ -477,6 +474,7 @@
     .fill-cs { background: linear-gradient(90deg, #2563eb, #0ea5e9); }
     .fill-cpp { background: linear-gradient(90deg, #4f46e5, #8b5cf6); }
     .fill-calc { background: linear-gradient(90deg, #ea580c, #f59e0b); }
+    .fill-linux { background: linear-gradient(90deg, #0f766e, #10b981); }
 
     .prog-meta-row {
       display: flex;
@@ -606,6 +604,7 @@
     .launch-btn.btn-cs { background: linear-gradient(135deg, #1d4ed8, #2563eb); box-shadow: 0 4px 12px rgba(29, 78, 216, 0.28); }
     .launch-btn.btn-cpp { background: linear-gradient(135deg, #4338ca, #6d28d9); box-shadow: 0 4px 12px rgba(109, 40, 217, 0.28); }
     .launch-btn.btn-calc { background: linear-gradient(135deg, #ea580c, #dc2626); box-shadow: 0 4px 12px rgba(234, 88, 12, 0.28); }
+    .launch-btn.btn-linux { background: linear-gradient(135deg, #0f766e, #059669); box-shadow: 0 4px 12px rgba(15, 118, 110, 0.28); }
 
     .secondary-links {
       display: flex;
@@ -917,8 +916,8 @@
         <div class="hero-copy">
           <h1 id="hero-greeting">選擇科目，立刻開始搶救期末考！</h1>
           <p>
-            整合<strong>計算機概論</strong>、<strong>程式設計 (C/C++)</strong> 與<strong>微積分 (3-3～5-1)</strong> 三大互動闖關平台。
-            三科共用同一組雲端帳號——在此登入一次即可總覽各科星數、已解鎖關卡與模擬訓練戰績！
+            整合<strong>計算機概論</strong>、<strong>程式設計 (C/C++)</strong>、<strong>微積分 (3-3～5-1)</strong> 與<strong>Linux 實務練習</strong>四大互動闖關平台。
+            四科共用同一組雲端帳號——在此登入一次即可總覽各科星數、已解鎖關卡與模擬訓練戰績！
           </p>
         </div>
         <a id="btn-resume-last" class="resume-cta hidden" href="#">
@@ -931,7 +930,7 @@
       <div class="hero-stats">
         <div class="hero-stat-box">
           <span class="hero-stat-label">已收錄學科</span>
-          <span class="hero-stat-val">3 科・21 模式</span>
+          <span class="hero-stat-val">4 科・28 模式</span>
         </div>
         <div class="hero-stat-box">
           <span class="hero-stat-label">全科累計獲得星數</span>
@@ -961,7 +960,7 @@
       <div class="tip-item">
         <span class="tip-ico">☁️</span>
         <div>
-          <h4>三科一組帳號互通</h4>
+          <h4>四科一組帳號互通</h4>
           <p>在大廳或任一科目登入 Supabase 帳號後，所有科目在同網域下自動共享登入狀態，換裝置也不掉進度。</p>
         </div>
       </div>
@@ -1061,11 +1060,11 @@
         <button id="btn-acct-signout" type="button" class="btn danger">登出帳號</button>
       </div>
 
-      <p class="acct-rls-note">計概進度存放於受 RLS 保護的 user_progress 資料表，程式設計與微積分分別獨立存放於 user_metadata.cpp_progress 與 calc_progress。</p>
+      <p class="acct-rls-note">計概進度存放於受 RLS 保護的 user_progress 資料表，程式設計、微積分與 Linux 實務分別獨立存放於 user_metadata.cpp_progress、calc_progress 與 linux_progress。</p>
     </div>
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.min.js"></script>
-  <script src="lobby.js?v=20261231a"></script>
+  <script src="lobby.js?v=20261231b"></script>
 </body>
 </html>
