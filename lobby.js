@@ -27,7 +27,6 @@
       subtitle: '滑鼠拖曳繪圖＋無限闖關，涵蓋六大核心單元與盲測模擬訓練。',
       onlineUrl: 'https://pangolin228922.github.io/rescue-finals/',
       localUrl: '../計概/搶救期末考/index.html',
-      repoUrl: 'https://github.com/PangOlin228922/rescue-finals',
       highlights: [
         { text: '磁碟排程 6 演算法' },
         { text: '程式流程控制流程圖' },
@@ -58,7 +57,6 @@
       subtitle: '程式碼填空、指標記憶體追蹤、動態雙重指標、鏈結串列與期末上機實戰。',
       onlineUrl: 'https://pangolin228922.github.io/rescue-finals-cpp/',
       localUrl: '../程式設計相關課程/搶救期末考/index.html',
-      repoUrl: 'https://github.com/PangOlin228922/rescue-finals-cpp',
       highlights: [
         { text: 'Ch6 數字陣列與矩陣' },
         { text: 'Ch7 字元與字串' },
@@ -89,7 +87,6 @@
       subtitle: '專攻教授愛出小考與習題原題！內建 KaTeX 公式排版、等價判題與幾何 SVG 沙盒。',
       onlineUrl: 'https://pangolin228922.github.io/rescue-finals-calculus/',
       localUrl: '../危機分/搶救期末考/index.html',
-      repoUrl: 'https://github.com/PangOlin228922/rescue-finals-calculus',
       highlights: [
         { text: '🔥 兩次小考全 50 題原題', hot: true },
         { text: 'Ch3-3 羅必達法則' },
@@ -120,7 +117,6 @@
       subtitle: 'CH04～CH12 六大章節實機指令闖關、模擬盲測，以及含講義頁碼與 AI 生成紅字標示的自由速查總表。',
       onlineUrl: 'https://pangolin228922.github.io/rescue-finals-linux/',
       localUrl: '../linux實務練習/搶救期末考/index.html',
-      repoUrl: 'https://github.com/PangOlin228922/rescue-finals-linux',
       highlights: [
         { text: '34 題講義頁碼總表', hot: true },
         { text: 'CH04 檔案系統與權限' },
@@ -152,7 +148,6 @@
       subtitle: '比照教授全英文專業術語風格！涵蓋中翻英術語填空、是非、單選、多選與 Python/C 程式判讀，附 87 詞字典與 Row-major 計算機。',
       onlineUrl: 'https://pangolin228922.github.io/rescue-finals-iie/',
       localUrl: '../資工導論/搶救期末考/index.html',
-      repoUrl: 'https://github.com/PangOlin228922/rescue-finals-iie',
       highlights: [
         { text: '87 必考英文術語字典', hot: true },
         { text: 'Ch6.1-2 語言與 Row-major' },
@@ -432,12 +427,11 @@
             <a href="${escHtml(primaryUrl)}" target="${primaryTarget}" class="launch-btn ${subj.btnClass}" data-launch-subj="${subj.id}">
               <span>▶ 進入${escHtml(subj.name)}</span>
             </a>
-            <div class="secondary-links">
+            <div class="secondary-links" style="justify-content:flex-end;">
               ${isFileProtocol
                 ? `<a class="alt-link" href="${escHtml(getAltUrl(subj))}" target="_blank" rel="noopener">${launchEnv === 'local' ? '🌐 改開線上版 ↗' : '💻 改開本機版'}</a>`
                 : `<a class="alt-link" href="${escHtml(subj.onlineUrl)}" target="_blank" rel="noopener">↗ 新分頁開啟</a>`
               }
-              <a class="alt-link" href="${escHtml(subj.repoUrl)}" target="_blank" rel="noopener">GitHub 倉庫 ↗</a>
             </div>
           </div>
         </div>
