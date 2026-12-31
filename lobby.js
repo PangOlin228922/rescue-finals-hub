@@ -140,6 +140,38 @@
       targetCleared: 34,
       mockLocalKey: 'linux_mock_training_v1',
       cloudSource: 'meta_linux_progress'
+    },
+    {
+      id: 'iie',
+      name: '資訊工程導論',
+      shortTag: 'Ch06-07 全 80 題',
+      emblem: 'IIE',
+      bannerClass: 'banner-iie',
+      fillClass: 'fill-iie',
+      btnClass: 'btn-iie',
+      subtitle: '比照教授全英文專業術語風格！涵蓋中翻英術語填空、是非、單選、多選與 Python/C 程式判讀，附 87 詞字典與 Row-major 計算機。',
+      onlineUrl: 'https://pangolin228922.github.io/rescue-finals-iie/',
+      localUrl: '../資工導論/搶救期末考/index.html',
+      repoUrl: 'https://github.com/PangOlin228922/rescue-finals-iie',
+      highlights: [
+        { text: '87 必考英文術語字典', hot: true },
+        { text: 'Ch6.1-2 語言與 Row-major' },
+        { text: 'Ch6.3/5 程序與 OOP' },
+        { text: 'Ch7.1-3 SDLC 與方法論' },
+        { text: 'Ch7.4 Coupling & Cohesion' },
+        { text: 'Ch7.5-9 UML / GoF / QA' }
+      ],
+      modules: [
+        { key: 'pl_hist', localKey: 'iie_prog_pl_hist_v1', name: 'Ch6.1–6.2 語言與傳統概念' },
+        { key: 'pl_oop',  localKey: 'iie_prog_pl_oop_v1',  name: 'Ch6.3 & 6.5 程序與 OOP' },
+        { key: 'se_sdlc', localKey: 'iie_prog_se_sdlc_v1', name: 'Ch7.1–7.3 SDLC 與方法論' },
+        { key: 'se_mod',  localKey: 'iie_prog_se_mod_v1',  name: 'Ch7.4 Coupling 與 Cohesion' },
+        { key: 'se_uml',  localKey: 'iie_prog_se_uml_v1',  name: 'Ch7.5 UML 與設計模式' },
+        { key: 'se_qa',   localKey: 'iie_prog_se_qa_v1',   name: 'Ch7.6–7.9 QA、HCI 與智財' }
+      ],
+      targetCleared: 80,
+      mockLocalKey: 'iie_mock_training_v1',
+      cloudSource: 'meta_iie_progress'
     }
   ];
 
@@ -154,7 +186,7 @@
   let syncStatus = 'guest';
   let authTab = 'login';
   let pendingResendEmail = '';
-  let cloudSnapshots = { cs: null, cpp: null, calc: null, linux: null };
+  let cloudSnapshots = { cs: null, cpp: null, calc: null, linux: null, iie: null };
   const expandedCards = new Set();
 
   function escHtml(s) {
@@ -510,7 +542,8 @@
         cs: csRow || null,
         cpp: (meta.cpp_progress && typeof meta.cpp_progress === 'object') ? meta.cpp_progress : null,
         calc: (meta.calc_progress && typeof meta.calc_progress === 'object') ? meta.calc_progress : null,
-        linux: (meta.linux_progress && typeof meta.linux_progress === 'object') ? meta.linux_progress : null
+        linux: (meta.linux_progress && typeof meta.linux_progress === 'object') ? meta.linux_progress : null,
+        iie: (meta.iie_progress && typeof meta.iie_progress === 'object') ? meta.iie_progress : null
       };
 
       currentDisplayName = String(
@@ -518,6 +551,7 @@
         (cloudSnapshots.calc && cloudSnapshots.calc.display_name) ||
         (cloudSnapshots.cpp && cloudSnapshots.cpp.display_name) ||
         (cloudSnapshots.linux && cloudSnapshots.linux.display_name) ||
+        (cloudSnapshots.iie && cloudSnapshots.iie.display_name) ||
         meta.display_name || ''
       ).trim().slice(0, 40);
 
@@ -547,7 +581,7 @@
       return;
     }
 
-    const statusLabel = syncStatus === 'syncing' ? '讀取中...' : (syncStatus === 'error' ? '同步異常' : '已同步四科');
+    const statusLabel = syncStatus === 'syncing' ? '讀取中...' : (syncStatus === 'error' ? '同步異常' : '已同步五科');
     const statusCls = syncStatus === 'syncing' ? 'syncing' : (syncStatus === 'error' ? 'error' : 'synced');
 
     bar.innerHTML = `
@@ -700,7 +734,7 @@
     currentUser = null;
     currentDisplayName = '';
     lastLoadedAt = null;
-    cloudSnapshots = { cs: null, cpp: null, calc: null, linux: null };
+    cloudSnapshots = { cs: null, cpp: null, calc: null, linux: null, iie: null };
     syncStatus = 'guest';
     closeAccountPanel();
     renderAuthBar();
