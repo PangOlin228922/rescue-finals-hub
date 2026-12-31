@@ -108,6 +108,38 @@
       ],
       mockLocalKey: 'calc_mock_training_v1',
       cloudSource: 'meta_calc_progress'
+    },
+    {
+      id: 'linux',
+      name: 'Linux 實務練習',
+      shortTag: '80% 必考 34 題庫',
+      emblem: '$_',
+      bannerClass: 'banner-linux',
+      fillClass: 'fill-linux',
+      btnClass: 'btn-linux',
+      subtitle: 'CH04～CH12 六大章節實機指令闖關、模擬盲測，以及含講義頁碼與 AI 生成紅字標示的自由速查總表。',
+      onlineUrl: 'https://pangolin228922.github.io/rescue-finals-linux/',
+      localUrl: '../linux實務練習/搶救期末考/index.html',
+      repoUrl: 'https://github.com/PangOlin228922/rescue-finals-linux',
+      highlights: [
+        { text: '34 題講義頁碼總表', hot: true },
+        { text: 'CH04 檔案系統與權限' },
+        { text: 'CH05 磁碟與連結' },
+        { text: 'CH07 帳號與群組' },
+        { text: 'CH09 SSH 遠端連線' },
+        { text: 'CH10 程序＆CH12 排程' }
+      ],
+      modules: [
+        { key: 'ch04', localKey: 'linux_prog_ch04_v1', name: 'CH04 檔案系統與權限' },
+        { key: 'ch05', localKey: 'linux_prog_ch05_v1', name: 'CH05 磁碟與檔案系統管理' },
+        { key: 'ch07', localKey: 'linux_prog_ch07_v1', name: 'CH07 帳號與群組管理' },
+        { key: 'ch09', localKey: 'linux_prog_ch09_v1', name: 'CH09 SSH 遠端連線實務' },
+        { key: 'ch10', localKey: 'linux_prog_ch10_v1', name: 'CH10 系統資訊與程序管理' },
+        { key: 'ch12', localKey: 'linux_prog_ch12_v1', name: 'CH12 排程工作' }
+      ],
+      targetCleared: 34,
+      mockLocalKey: 'linux_mock_training_v1',
+      cloudSource: 'meta_linux_progress'
     }
   ];
 
@@ -122,7 +154,7 @@
   let syncStatus = 'guest';
   let authTab = 'login';
   let pendingResendEmail = '';
-  let cloudSnapshots = { cs: null, cpp: null, calc: null };
+  let cloudSnapshots = { cs: null, cpp: null, calc: null, linux: null };
   const expandedCards = new Set();
 
   function escHtml(s) {
@@ -211,7 +243,7 @@
     const cloud = cloudSnapshots[subj.id];
     let totalStars = 0;
     let totalCleared = 0;
-    let maxTargetCleared = subj.modules.length * 15; // 每模組 World 1 15 關作為視覺進度條基準
+    let maxTargetCleared = subj.targetCleared || (subj.modules.length * 15); // 每模組 World 1 15 關（或指定題庫總數）作為視覺進度條基準
     const modDetails = [];
 
     subj.modules.forEach(m => {
@@ -477,13 +509,15 @@
       cloudSnapshots = {
         cs: csRow || null,
         cpp: (meta.cpp_progress && typeof meta.cpp_progress === 'object') ? meta.cpp_progress : null,
-        calc: (meta.calc_progress && typeof meta.calc_progress === 'object') ? meta.calc_progress : null
+        calc: (meta.calc_progress && typeof meta.calc_progress === 'object') ? meta.calc_progress : null,
+        linux: (meta.linux_progress && typeof meta.linux_progress === 'object') ? meta.linux_progress : null
       };
 
       currentDisplayName = String(
         (csRow && csRow.display_name) ||
         (cloudSnapshots.calc && cloudSnapshots.calc.display_name) ||
         (cloudSnapshots.cpp && cloudSnapshots.cpp.display_name) ||
+        (cloudSnapshots.linux && cloudSnapshots.linux.display_name) ||
         meta.display_name || ''
       ).trim().slice(0, 40);
 
@@ -513,7 +547,7 @@
       return;
     }
 
-    const statusLabel = syncStatus === 'syncing' ? '讀取中...' : (syncStatus === 'error' ? '同步異常' : '已同步三科');
+    const statusLabel = syncStatus === 'syncing' ? '讀取中...' : (syncStatus === 'error' ? '同步異常' : '已同步四科');
     const statusCls = syncStatus === 'syncing' ? 'syncing' : (syncStatus === 'error' ? 'error' : 'synced');
 
     bar.innerHTML = `
@@ -666,7 +700,7 @@
     currentUser = null;
     currentDisplayName = '';
     lastLoadedAt = null;
-    cloudSnapshots = { cs: null, cpp: null, calc: null };
+    cloudSnapshots = { cs: null, cpp: null, calc: null, linux: null };
     syncStatus = 'guest';
     closeAccountPanel();
     renderAuthBar();
