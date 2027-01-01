@@ -1035,7 +1035,7 @@
       <div class="auth-modal-head">
         <div>
           <h3 id="acct-modal-title">我的全科雲端存檔</h3>
-          <p>一組帳號跨三科同步・資料各自獨立儲存互不覆蓋</p>
+          <p>一組帳號跨全科同步・進度與考試日期自動跨裝置保存</p>
         </div>
         <button id="btn-acct-close" type="button" class="auth-close-btn" aria-label="關閉">×</button>
       </div>
@@ -1052,7 +1052,7 @@
       </div>
 
       <div>
-        <div style="font-size:12.5px;font-weight:800;color:var(--text-muted);margin-bottom:6px;">三科總進度總覽</div>
+        <div style="font-size:12.5px;font-weight:800;color:var(--text-muted);margin-bottom:6px;">五科總進度總覽</div>
         <div id="acct-progress-summary" class="acct-progress-list"></div>
       </div>
 
@@ -1063,11 +1063,11 @@
         <button id="btn-acct-signout" type="button" class="btn danger">登出帳號</button>
       </div>
 
-      <p class="acct-rls-note">計概進度存放於受 RLS 保護的 user_progress 資料表，程式設計、微積分、Linux 實務與資訊工程導論分別獨立存放於 user_metadata.cpp_progress、calc_progress、linux_progress 與 iie_progress。</p>
+      <p class="acct-rls-note">計概進度存放於受 RLS 保護的 user_progress 資料表，程式設計、微積分、Linux 實務、資訊工程導論與大廳考試日期分別獨立存放於 user_metadata.cpp_progress、calc_progress、linux_progress、iie_progress 與 lobby_settings。</p>
     </div>
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.min.js"></script>
-  <script src="lobby.js?v=20261231d"></script>
+  <script src="lobby.js?v=20270101a"></script>
 </body>
 </html>

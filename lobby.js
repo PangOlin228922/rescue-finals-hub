@@ -14,6 +14,8 @@
 
   const LAST_SUBJECT_KEY = 'rescue_lobby_last_subject_v1';
   const EXAM_DATES_KEY = 'rescue_lobby_exam_dates_v1';
+  const EXAM_DATES_TS_KEY = 'rescue_lobby_exam_dates_ts_v1';
+  const LAST_UID_KEY = 'rescue_lobby_last_uid_v1';
 
   const SUBJECTS = [
     {
@@ -179,6 +181,7 @@
   let currentDisplayName = '';
   let lastLoadedAt = null;
   let syncStatus = 'guest';
+  let lobbySyncTimer = null;
   let authTab = 'login';
   let pendingResendEmail = '';
   let cloudSnapshots = { cs: null, cpp: null, calc: null, linux: null, iie: null };
@@ -240,15 +243,87 @@
     } catch (_) { return null; }
   }
 
+  function sanitizeExamDates(raw) {
+    const out = {};
+    if (!raw || typeof raw !== 'object') return out;
+    const validIds = new Set(SUBJECTS.map(s => s.id));
+    Object.entries(raw).forEach(([k, v]) => {
+      if (validIds.has(k) && typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v.trim())) {
+        out[k] = v.trim();
+      }
+    });
+    return out;
+  }
+
   function loadExamDates() {
-    return readLocalJson(EXAM_DATES_KEY) || {};
+    return sanitizeExamDates(readLocalJson(EXAM_DATES_KEY));
+  }
+
+  function getLocalDatesTs() {
+    const n = Number(localStorage.getItem(EXAM_DATES_TS_KEY) || 0);
+    return Number.isFinite(n) && n > 0 ? n : 0;
+  }
+
+  function writeLocalExamDates(dates, ts) {
+    try {
+      localStorage.setItem(EXAM_DATES_KEY, JSON.stringify(sanitizeExamDates(dates)));
+      if (typeof ts === 'number' && Number.isFinite(ts)) {
+        localStorage.setItem(EXAM_DATES_TS_KEY, String(ts));
+      }
+    } catch (_) {}
   }
 
   function saveExamDate(subjId, dateStr) {
     const dates = loadExamDates();
-    if (dateStr) dates[subjId] = dateStr;
+    if (dateStr && /^\d{4}-\d{2}-\d{2}$/.test(dateStr.trim())) dates[subjId] = dateStr.trim();
     else delete dates[subjId];
-    try { localStorage.setItem(EXAM_DATES_KEY, JSON.stringify(dates)); } catch (_) {}
+    writeLocalExamDates(dates, Date.now());
+    scheduleLobbySettingsSync();
+  }
+
+  async function pushLobbySettingsNow() {
+    if (lobbySyncTimer) {
+      clearTimeout(lobbySyncTimer);
+      lobbySyncTimer = null;
+    }
+    if (!sb || !currentUser) return false;
+    syncStatus = 'syncing';
+    renderAuthBar();
+    try {
+      const nowTs = Math.max(Date.now(), getLocalDatesTs());
+      const dates = loadExamDates();
+      const lastSubj = localStorage.getItem(LAST_SUBJECT_KEY) || '';
+      const payload = {
+        exam_dates: dates,
+        last_subject: lastSubj,
+        updated_at: nowTs
+      };
+      const { data, error } = await sb.auth.updateUser({ data: { lobby_settings: payload } });
+      if (error) throw error;
+      if (data && data.user) currentUser = data.user;
+      writeLocalExamDates(dates, nowTs);
+      lastLoadedAt = new Date();
+      syncStatus = 'synced';
+      renderAuthBar();
+      renderAccountPanel();
+      return true;
+    } catch (err) {
+      console.error('[Lobby] 同步大廳考試日期至雲端失敗:', err);
+      syncStatus = 'error';
+      renderAuthBar();
+      return false;
+    }
+  }
+
+  function scheduleLobbySettingsSync() {
+    if (!sb || !currentUser) return;
+    syncStatus = 'syncing';
+    renderAuthBar();
+    if (lobbySyncTimer) clearTimeout(lobbySyncTimer);
+    lobbySyncTimer = setTimeout(() => {
+      lobbySyncTimer = null;
+      pushLobbySettingsNow();
+    }, 250);
   }
 
   function getCountdownBadge(dateStr) {
@@ -320,6 +395,7 @@
 
   function recordVisit(subjId) {
     try { localStorage.setItem(LAST_SUBJECT_KEY, subjId); } catch (_) {}
+    scheduleLobbySettingsSync();
   }
 
   // ==================== 畫面渲染 ====================
@@ -549,10 +625,50 @@
         meta.display_name || ''
       ).trim().slice(0, 40);
 
+      // 同步大廳考試日期與上次造訪科目（支援既有本機日期自動上傳至雲端）
+      const lastUid = localStorage.getItem(LAST_UID_KEY) || '';
+      const canMergeLocal = !lastUid || lastUid === latestUser.id;
+      const cloudSettings = (meta.lobby_settings && typeof meta.lobby_settings === 'object') ? meta.lobby_settings : null;
+      const cloudDates = cloudSettings ? sanitizeExamDates(cloudSettings.exam_dates) : {};
+      const cloudTs = cloudSettings ? (Number(cloudSettings.updated_at) || 0) : 0;
+      const localDates = loadExamDates();
+      const localTs = getLocalDatesTs();
+
+      let needPushLobby = false;
+      if (!cloudSettings) {
+        if (canMergeLocal && Object.keys(localDates).length > 0) {
+          writeLocalExamDates(localDates, Date.now());
+          needPushLobby = true;
+        } else if (!canMergeLocal) {
+          writeLocalExamDates({}, 0);
+        }
+      } else if (canMergeLocal && localTs > cloudTs) {
+        needPushLobby = true;
+      } else {
+        // 若雲端還沒有某些科目的日期，但本機是同帳號且剛升級尚未記錄 ts（舊版設定），合併後上傳
+        if (canMergeLocal && localTs === 0 && Object.keys(localDates).length > 0) {
+          const mergedDates = Object.assign({}, localDates, cloudDates);
+          const hasExtra = Object.keys(mergedDates).length > Object.keys(cloudDates).length;
+          writeLocalExamDates(mergedDates, hasExtra ? Date.now() : cloudTs);
+          if (hasExtra) needPushLobby = true;
+        } else {
+          writeLocalExamDates(cloudDates, cloudTs);
+        }
+      }
+
+      if (cloudSettings && cloudSettings.last_subject && (!canMergeLocal || !localStorage.getItem(LAST_SUBJECT_KEY))) {
+        try { localStorage.setItem(LAST_SUBJECT_KEY, cloudSettings.last_subject); } catch (_) {}
+      }
+      try { localStorage.setItem(LAST_UID_KEY, latestUser.id); } catch (_) {}
+
       lastLoadedAt = new Date();
       syncStatus = 'synced';
+
+      if (needPushLobby) {
+        await pushLobbySettingsNow();
+      }
     } catch (err) {
-      console.error('[Lobby] 讀取三科雲端進度失敗:', err);
+      console.error('[Lobby] 讀取五科雲端進度失敗:', err);
       syncStatus = 'error';
     }
 
@@ -724,12 +840,23 @@
     if (!sb) return;
     const btn = document.getElementById('btn-acct-signout');
     if (btn) btn.disabled = true;
+    if (lobbySyncTimer) {
+      clearTimeout(lobbySyncTimer);
+      lobbySyncTimer = null;
+      await pushLobbySettingsNow();
+    }
     try { await sb.auth.signOut(); } catch (_) {}
     currentUser = null;
     currentDisplayName = '';
     lastLoadedAt = null;
     cloudSnapshots = { cs: null, cpp: null, calc: null, linux: null, iie: null };
     syncStatus = 'guest';
+    try {
+      localStorage.removeItem(EXAM_DATES_KEY);
+      localStorage.removeItem(EXAM_DATES_TS_KEY);
+      localStorage.removeItem(LAST_SUBJECT_KEY);
+      localStorage.removeItem(LAST_UID_KEY);
+    } catch (_) {}
     closeAccountPanel();
     renderAuthBar();
     renderAll();
@@ -766,7 +893,7 @@
       await fetchCloudProgressAll(currentUser);
       if (msg) {
         msg.className = 'auth-msg success';
-        msg.textContent = '已重新載入三科最新雲端進度！';
+        msg.textContent = '已重新載入五科最新雲端進度與考試日期！';
       }
       if (btn) btn.disabled = false;
     });
@@ -774,6 +901,16 @@
 
     window.addEventListener('keydown', e => {
       if (e.key === 'Escape') { closeAuthModal(); closeAccountPanel(); }
+    });
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'hidden' && lobbySyncTimer && currentUser && sb) {
+        pushLobbySettingsNow();
+      }
+    });
+    window.addEventListener('pagehide', () => {
+      if (lobbySyncTimer && currentUser && sb) {
+        pushLobbySettingsNow();
+      }
     });
 
     renderAuthBar();
